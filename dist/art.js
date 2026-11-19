@@ -167,7 +167,7 @@ function animate(now) {
 function restart() {
   cancelAnimationFrame(frame);
   previous = undefined;
-  if (!document.hidden) animate(performance.now());
+  if (!document.hidden) frame = requestAnimationFrame(animate);
 }
 document.addEventListener("visibilitychange", restart);
 restart();
