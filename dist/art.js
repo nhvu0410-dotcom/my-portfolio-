@@ -1,14 +1,39 @@
 const canvas = document.querySelector("canvas");
 const ctx = canvas.getContext("2d");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const layers = [3, 4, 4, 2].map((size, layer) => {
+const layers = [3, 4, 4, 4].map((size, layer) => {
   const x = 160 + 176 * layer;
-  const y = 418 - 36 * layer;
+  const y = 235 - 18 * layer;
   return Array.from({length: size}, (_, i) => ({
     x: x + (i % 2 - .5) * 30,
     y: y + (i - (size - 1) / 2) * 63
   }));
 });
+
+const samples = [...document.querySelectorAll(".sample")];
+const scores = [...document.querySelectorAll(".score")];
+const exampleLogits = [
+  [4.2, 1.3, -0.8, 0.2],
+  [1.5, 4.4, -1.1, 0.3],
+  [-0.5, -0.7, 4.1, 0.6],
+  [0.1, -0.4, 0.7, 4.3]
+];
+let prediction = 0;
+function selectSample(index) {
+  const logits = exampleLogits[index];
+  const max = Math.max(...logits);
+  const weights = logits.map(value => Math.exp(value - max));
+  const total = weights.reduce((sum, value) => sum + value, 0);
+  prediction = logits.indexOf(max);
+  samples.forEach((sample, i) => sample.setAttribute("aria-pressed", String(i === index)));
+  scores.forEach((row, i) => {
+    const percentage = (100 * weights[i] / total).toFixed(1) + "%";
+    row.querySelector("output").textContent = percentage;
+    row.querySelector("i").style.width = percentage;
+    row.classList.toggle("winner", i === prediction);
+  });
+  draw(performance.now());
+}
 
 function dot(x, y, radius, fill) {
   ctx.beginPath();
@@ -21,8 +46,8 @@ function draw(time) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   layers.forEach((nodes, layer) => {
     const x = 160 + 176 * layer;
-    const y = 418 - 36 * layer;
-    const height = 65 + (nodes.length - 1) * 32;
+    const y = 235 - 18 * layer;
+    const height = 29 + (nodes.length - 1) * 32;
     const glass = ctx.createLinearGradient(x - 50, y - height, x + 60, y + height);
     glass.addColorStop(0, "#fbfcffdf");
     glass.addColorStop(.55, "#d4d5e480");
@@ -44,7 +69,7 @@ function draw(time) {
         ctx.beginPath();
         ctx.moveTo(node.x, node.y);
         ctx.lineTo(target.x, target.y);
-        ctx.strokeStyle = "#746c9b68";
+        ctx.strokeStyle = layer === 2 && j === prediction ? "#8061cbba" : "#746c9b68";
         ctx.lineWidth = 1.6;
         ctx.stroke();
         if ((i + j) % 3 === 0) {
@@ -54,7 +79,7 @@ function draw(time) {
       });
       ctx.shadowColor = "#8971ff";
       ctx.shadowBlur = 13;
-      dot(node.x, node.y, 9, "#575270");
+      dot(node.x, node.y, 9, layer === 3 && i === prediction ? "#7a4ee5" : "#575270");
       ctx.shadowBlur = 0;
       dot(node.x - 1, node.y - 2, 4, "#eee8ff");
     });
@@ -72,6 +97,8 @@ function restart() {
 }
 document.addEventListener("visibilitychange", restart);
 reducedMotion.addEventListener("change", restart);
+samples.forEach((sample, i) => sample.addEventListener("click", () => selectSample(i)));
+selectSample(0);
 restart();
 document.querySelector("#inquiry").addEventListener("submit", event => {
   event.preventDefault();

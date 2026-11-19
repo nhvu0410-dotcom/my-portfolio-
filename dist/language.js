@@ -1,4 +1,32 @@
 const translations = {
+"Image classifier": [
+    "Phân loại hình ảnh",
+    "图像分类器"
+  ],
+  "Select an input image": [
+    "Chọn ảnh đầu vào",
+    "选择输入图像"
+  ],
+  "Illustrative probabilities": [
+    "Xác suất minh họa",
+    "示例概率"
+  ],
+  "Dog": [
+    "Chó",
+    "狗"
+  ],
+  "Cat": [
+    "Mèo",
+    "猫"
+  ],
+  "Car": [
+    "Ô tô",
+    "汽车"
+  ],
+  "Person": [
+    "Người",
+    "人"
+  ],
   "About": [
     "Giới thiệu",
     "关于我"
