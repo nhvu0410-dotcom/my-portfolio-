@@ -1,4 +1,9 @@
 const translations = {
+  "Pause": ["Tạm dừng", "暂停"],
+  "Play": ["Phát", "播放"],
+  "Image input": ["Ảnh đầu vào", "输入图像"],
+  "Neural network": ["Mạng nơ-ron", "神经网络"],
+  "Prediction": ["Dự đoán", "预测"],
 "Image classifier": [
     "Phân loại hình ảnh",
     "图像分类器"
