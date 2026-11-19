@@ -1,4 +1,5 @@
 const translations = {
+  "Image classification demo": ["Minh họa phân loại ảnh", "图像分类演示"],
   "Image input": ["Ảnh đầu vào", "输入图像"],
   "Neural network": ["Mạng nơ-ron", "神经网络"],
   "Prediction": ["Dự đoán", "预测"],
