@@ -22,11 +22,9 @@ const photos = examples.map(({src}) => {
 });
 const result = document.querySelector(".prediction");
 const resultLabels = result.querySelectorAll("strong span");
-const playback = document.querySelector("#playback");
 const clamp = value => Math.min(1, Math.max(0, value));
-const duration = 7500;
-let elapsed = reducedMotion.matches ? 5500 : 0;
-let paused = reducedMotion.matches;
+const duration = 5900;
+let elapsed = 0;
 
 function dot(x, y, radius, fill) {
   ctx.beginPath();
@@ -73,10 +71,10 @@ function draw(time) {
         ctx.strokeStyle = active >= 2 && layer === 2 && j === prediction ? "#8061cbba" : "#746c9b68";
         ctx.lineWidth = 1.6;
         ctx.stroke();
-        if ((i + j) % 3 === 0) {
+        if (!reducedMotion.matches && (i + j) % 3 === 0) {
           const t = active - layer;
           if (t < 0 || t > 1) return;
-          dot(node.x + t * (target.x - node.x), node.y + t * (target.y - node.y), 3.6, "#7151e9");
+          dot(node.x + t * (target.x - node.x), node.y + t * (target.y - node.y), 6, "#7151e9");
         }
       });
       ctx.shadowColor = "#8971ff";
@@ -86,7 +84,7 @@ function draw(time) {
       dot(node.x - 1, node.y - 2, 4, "#eee8ff");
     });
   });
-  const entry = clamp((phase - 700) / 1150);
+  const entry = reducedMotion.matches ? 0 : clamp(phase / 1850);
   const dissolve = clamp((phase - 1850) / 750);
   const x = 74 + 155 * entry;
   const y = 235;
@@ -96,13 +94,13 @@ function draw(time) {
     ctx.save();
     ctx.globalAlpha = 1 - dissolve;
     ctx.beginPath();
-    ctx.roundRect(x - size/2, y - size/2, size, size, 9);
+    ctx.rect(x - size/2, y - size/2, size, size);
     ctx.clip();
     const crop = Math.min(photo.naturalWidth, photo.naturalHeight);
     ctx.drawImage(photo, (photo.naturalWidth-crop)/2, (photo.naturalHeight-crop)/2, crop, crop, x-size/2, y-size/2, size, size);
     ctx.restore();
   }
-  if (dissolve > 0 && phase < 2800) {
+  if (!reducedMotion.matches && dissolve > 0 && phase < 2800) {
     layers[0].forEach(node => dot(x + (node.x-x)*dissolve, y + (node.y-y)*dissolve, 7, "#8358e6"));
   }
   const end = layers[3][prediction];
@@ -129,23 +127,15 @@ function animate(now) {
   if (previous !== undefined) elapsed += now - previous;
   previous = now;
   draw(elapsed);
-  if (!paused) frame = requestAnimationFrame(animate);
+  frame = requestAnimationFrame(animate);
 }
 function restart() {
   cancelAnimationFrame(frame);
   previous = undefined;
-  playback.children[0].hidden = paused;
-  playback.children[1].hidden = !paused;
   if (!document.hidden) animate(performance.now());
 }
-playback.addEventListener("click", () => { paused = !paused; restart(); });
 document.addEventListener("visibilitychange", restart);
-reducedMotion.addEventListener("change", () => {
-  paused = reducedMotion.matches;
-  if (paused) elapsed = 5500;
-  restart();
-});
-Promise.all(photos.map(photo => photo.decode().catch(() => {}))).then(restart);
+restart();
 document.querySelector("#inquiry").addEventListener("submit", event => {
   event.preventDefault();
   const data = new FormData(event.currentTarget);
