@@ -195,7 +195,7 @@ const entries = [];
 const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 while (walker.nextNode()) {
   const node = walker.currentNode;
-  const key = node.textContent.trim();
+  const key = node.textContent.trim().replace(/\s+/g, " ");
   if (Object.hasOwn(translations, key)) entries.push([node, "textContent", key]);
 }
 for (const [element, property] of [
