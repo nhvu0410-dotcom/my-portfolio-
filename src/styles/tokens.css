@@ -1,0 +1,45 @@
+:root {
+  /* Surfaces */
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --surface-subtle: #efefec;
+  --surface-glass: rgba(247, 247, 245, 0.84);
+
+  /* Ink */
+  --ink: #141518;
+  --ink-muted: #525660;
+  --ink-soft: #757a85;
+
+  /* Lines */
+  --line: #e2e3de;
+  --line-strong: #cbcdc6;
+
+  /* Single Calibrated Accent: Cobalt Blueprint (echoing portrait navy) */
+  --accent: #1e4fd6;
+  --accent-hover: #173fb0;
+  --accent-soft: rgba(30, 79, 214, 0.08);
+  --accent-border: rgba(30, 79, 214, 0.26);
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", "Noto Sans SC", "PingFang SC",
+    "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  /* Layout */
+  --container: 1240px;
+  --gutter: clamp(20px, 4.5vw, 56px);
+  --header-h: 72px;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-mid: 280ms;
+  --dur-reveal: 560ms;
+}
