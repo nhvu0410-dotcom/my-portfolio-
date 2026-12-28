@@ -1,28 +1,67 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Check, Copy, Mail, Phone } from "lucide-react";
 import { useReveal } from "../hooks/useReveal";
 import { useLanguage } from "../i18n/LanguageContext";
+import {
+  InquirySubmissionError,
+  submitProjectInquiry,
+} from "../lib/inquiry";
 
 const EMAIL = "nhv0410@gmail.com";
 const PHONE_DISPLAY = "+84 327 151 625";
 const PHONE_HREF = "tel:+84327151625";
 
+const COOLDOWN_STORAGE_KEY = "portfolio-inquiry-last-sent";
+const COOLDOWN_MS = 60_000;
+const MIN_FILL_TIME_MS = 1_500;
+
+type FormStatus = "idle" | "submitting" | "success" | "error";
+
 interface ContactProps {
   suggestedBrief: string;
 }
 
+function getLastSentAt(): number {
+  try {
+    const raw = window.localStorage.getItem(COOLDOWN_STORAGE_KEY);
+    const parsed = raw ? Number(raw) : 0;
+    return Number.isFinite(parsed) ? parsed : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function recordLastSentAt(timestamp: number): void {
+  try {
+    window.localStorage.setItem(COOLDOWN_STORAGE_KEY, String(timestamp));
+  } catch {
+    // Ignore storage access errors in private browsing.
+  }
+}
+
 export function Contact({ suggestedBrief }: ContactProps) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const { ref, isVisible } = useReveal<HTMLElement>();
+
+  const mountedAtRef = useRef<number>(Date.now());
+  const lastAppliedBriefRef = useRef<string>("");
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
   const [brief, setBrief] = useState("");
+  const [website, setWebsite] = useState("");
   const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<FormStatus>("idle");
+  const [statusMessage, setStatusMessage] = useState("");
 
   useEffect(() => {
-    if (suggestedBrief && brief.trim() === "") {
+    if (
+      suggestedBrief &&
+      suggestedBrief !== lastAppliedBriefRef.current &&
+      brief.trim() === ""
+    ) {
+      lastAppliedBriefRef.current = suggestedBrief;
       setBrief(suggestedBrief);
     }
   }, [suggestedBrief, brief]);
@@ -37,21 +76,73 @@ export function Contact({ suggestedBrief }: ContactProps) {
     }
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const subject = `${t.contact.form.subjectPrefix}${name.trim()}`;
-    const body = [
-      `Name: ${name.trim()}`,
-      `Email: ${email.trim()}`,
-      `Company: ${company.trim() || t.contact.form.independentClient}`,
-      "",
-      brief.trim(),
-    ].join("\r\n");
-
-    window.location.href =
-      `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}` +
-      `&body=${encodeURIComponent(body)}`;
+  const resetFields = () => {
+    setName("");
+    setEmail("");
+    setCompany("");
+    setBrief("");
+    setWebsite("");
   };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (status === "submitting") return;
+
+    // Layer 2 anti-spam: honeypot field filled by automated bots.
+    if (website.trim() !== "") {
+      resetFields();
+      setStatus("success");
+      setStatusMessage(t.contact.form.success);
+      return;
+    }
+
+    // Layer 2 anti-spam: reject instant automated submissions.
+    if (Date.now() - mountedAtRef.current < MIN_FILL_TIME_MS) {
+      setStatus("error");
+      setStatusMessage(t.contact.form.errorRateLimit);
+      return;
+    }
+
+    // Layer 2 anti-spam: 60-second client-side cooldown.
+    if (Date.now() - getLastSentAt() < COOLDOWN_MS) {
+      setStatus("error");
+      setStatusMessage(t.contact.form.errorCooldown);
+      return;
+    }
+
+    setStatus("submitting");
+    setStatusMessage("");
+
+    try {
+      await submitProjectInquiry({
+        name,
+        email,
+        company,
+        brief,
+        language,
+      });
+
+      recordLastSentAt(Date.now());
+      resetFields();
+      setStatus("success");
+      setStatusMessage(t.contact.form.success);
+    } catch (error) {
+      setStatus("error");
+      if (error instanceof InquirySubmissionError) {
+        if (error.code === "rate_limit") {
+          setStatusMessage(t.contact.form.errorRateLimit);
+        } else if (error.code === "duplicate") {
+          setStatusMessage(t.contact.form.errorDuplicate);
+        } else {
+          setStatusMessage(t.contact.form.errorGeneric);
+        }
+      } else {
+        setStatusMessage(t.contact.form.errorGeneric);
+      }
+    }
+  };
+
+  const isSubmitting = status === "submitting";
 
   return (
     <section
@@ -93,12 +184,26 @@ export function Contact({ suggestedBrief }: ContactProps) {
         </div>
 
         <form id="inquiry" className="inquiry-form" onSubmit={handleSubmit}>
+          <div className="inquiry-honeypot" aria-hidden="true">
+            <label htmlFor="inquiry-website">Website</label>
+            <input
+              id="inquiry-website"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+            />
+          </div>
+
           <div className="field">
             <label htmlFor="inquiry-name">{t.contact.form.name}</label>
             <input
               id="inquiry-name"
               name="name"
               autoComplete="name"
+              maxLength={120}
               placeholder={t.contact.form.namePlaceholder}
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -113,6 +218,7 @@ export function Contact({ suggestedBrief }: ContactProps) {
               name="email"
               type="email"
               autoComplete="email"
+              maxLength={254}
               placeholder={t.contact.form.emailPlaceholder}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -126,6 +232,7 @@ export function Contact({ suggestedBrief }: ContactProps) {
               id="inquiry-company"
               name="company"
               autoComplete="organization"
+              maxLength={160}
               placeholder={t.contact.form.companyPlaceholder}
               value={company}
               onChange={(e) => setCompany(e.target.value)}
@@ -145,10 +252,26 @@ export function Contact({ suggestedBrief }: ContactProps) {
             />
           </div>
 
+          {status === "success" && statusMessage && (
+            <p className="form-status form-status-success" role="status">
+              {statusMessage}
+            </p>
+          )}
+
+          {status === "error" && statusMessage && (
+            <p className="form-status form-status-error" role="alert">
+              {statusMessage}
+            </p>
+          )}
+
           <div className="form-footer">
             <p className="form-note">{t.contact.form.note}</p>
-            <button type="submit" className="btn btn-primary">
-              {t.contact.form.submit}
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? t.contact.form.submitting : t.contact.form.submit}
             </button>
           </div>
         </form>

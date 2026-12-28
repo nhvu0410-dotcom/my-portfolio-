@@ -111,8 +111,12 @@ export interface TranslationContent {
       briefPlaceholder: string;
       note: string;
       submit: string;
-      subjectPrefix: string;
-      independentClient: string;
+      submitting: string;
+      success: string;
+      errorGeneric: string;
+      errorRateLimit: string;
+      errorDuplicate: string;
+      errorCooldown: string;
     };
   };
   footer: {
@@ -336,10 +340,18 @@ export const translations: Record<Language, TranslationContent> = {
         brief: "Project brief",
         briefPlaceholder:
           "What would you like to improve, and what would success look like?",
-        note: "Your email app will open with your inquiry ready to review and send.",
-        submit: "Prepare email",
-        subjectPrefix: "AI project inquiry from ",
-        independentClient: "Independent client",
+        note: "Sent directly and stored securely. Submissions are rate-limited to prevent spam.",
+        submit: "Send inquiry",
+        submitting: "Sending...",
+        success: "Inquiry received. I will review it and reply to your email soon.",
+        errorGeneric:
+          "Could not send your inquiry right now. Please try again or email me directly.",
+        errorRateLimit:
+          "Too many submissions in a short time. Please wait a bit before trying again.",
+        errorDuplicate:
+          "This inquiry was already submitted recently. Please wait before sending it again.",
+        errorCooldown:
+          "Please wait a minute before sending another inquiry.",
       },
     },
     footer: {
@@ -561,10 +573,19 @@ export const translations: Record<Language, TranslationContent> = {
         brief: "Mô tả dự án",
         briefPlaceholder:
           "Bạn muốn cải thiện điều gì và sẽ đánh giá kết quả như thế nào?",
-        note: "Ứng dụng email sẽ mở bản nháp để bạn kiểm tra và gửi.",
-        submit: "Soạn email",
-        subjectPrefix: "Liên hệ dự án AI từ ",
-        independentClient: "Khách hàng cá nhân",
+        note: "Gửi trực tiếp và lưu an toàn. Biểu mẫu có giới hạn tần suất để chống spam.",
+        submit: "Gửi yêu cầu",
+        submitting: "Đang gửi...",
+        success:
+          "Đã nhận được yêu cầu của bạn. Tôi sẽ xem xét và phản hồi qua email sớm nhất.",
+        errorGeneric:
+          "Hiện chưa gửi được yêu cầu. Vui lòng thử lại sau hoặc gửi email trực tiếp cho tôi.",
+        errorRateLimit:
+          "Bạn đã gửi quá nhiều lần trong thời gian ngắn. Vui lòng đợi một chút rồi thử lại.",
+        errorDuplicate:
+          "Yêu cầu này vừa được gửi gần đây. Vui lòng chờ trước khi gửi lại.",
+        errorCooldown:
+          "Vui lòng chờ khoảng 1 phút trước khi gửi thêm yêu cầu mới.",
       },
     },
     footer: {
@@ -782,10 +803,14 @@ export const translations: Record<Language, TranslationContent> = {
         companyPlaceholder: "团队或个人项目",
         brief: "项目简介",
         briefPlaceholder: "您希望改进哪些方面？怎样衡量项目成效？",
-        note: "您的邮件应用将打开草稿，供您核对后发送。",
-        submit: "起草邮件",
-        subjectPrefix: "来自以下客户的 AI 项目咨询：",
-        independentClient: "个人客户",
+        note: "直接安全提交保存，表单已启用防刷频率限制。",
+        submit: "发送项目咨询",
+        submitting: "正在发送...",
+        success: "已收到您的咨询，我将尽快查看并通过邮件回复您。",
+        errorGeneric: "暂时无法提交您的咨询，请稍后重试或直接发送邮件联系我。",
+        errorRateLimit: "短时间内提交次数过多，请稍后再试。",
+        errorDuplicate: "该咨询刚刚已提交过，请勿重复发送。",
+        errorCooldown: "请等待约 1 分钟后再提交新的咨询。",
       },
     },
     footer: {
